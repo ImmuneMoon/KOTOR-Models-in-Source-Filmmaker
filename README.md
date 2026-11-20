@@ -314,9 +314,10 @@ One key light like this turns a dim, game-lit room into a bright, poster-like im
   * **Poster or Image?** **Poster** renders in tiles, so it can go far past your screen's size, such as 3840 × 2160. **Image** saves at the session's own render size.
   * **Quality settings** are under the viewport's right-click menu, **Render Settings**: anti-aliasing, depth of field, motion blur, and ambient occlusion. (**File** > **Export** > **Render Settings** only saves those settings to a file.)
   * **The export comes out darker than the viewport?** Check the ambient occlusion setting in **Render Settings**. It can be on for renders while the viewport doesn't show it, and it darkens every corner of a crowded room. Show it in the viewport to see the real result, then turn it off, or raise your lights to make up for it.
-  * Exports are `.tga` files. To make a PNG, use any image editor, or Python with Pillow:
-    ```cmd
-    py -c "from PIL import Image; Image.open('poster.tga').convert('RGB').save('poster.png')"
+  * Exports are `.tga` files. To make a PNG, use any image editor, or these two lines of Python with Pillow installed:
+    ```python
+    from PIL import Image
+    Image.open("poster.tga").convert("RGB").save("poster.png")
     ```
 * **Animation:** set pose A at one time and pose B at a later one, and SFM blends between them.
 * Press `Ctrl` + `S` to save the session.
