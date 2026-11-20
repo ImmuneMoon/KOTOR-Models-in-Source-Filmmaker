@@ -1,0 +1,26 @@
+{
+  "_help": "A filled-in example. Copy what you need into config.json. Keys starting with _ are notes and are ignored. In JSON every backslash in a path is written twice.",
+
+  "_kotor1_install": "The KOTOR I folder: the one holding swkotor.exe and chitin.key. Leave it \"\" if you don't own KOTOR I.",
+  "kotor1_install": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\swkotor",
+
+  "_kotor2_install": "The KOTOR II folder: the one holding swkotor2.exe and chitin.key. Leave it \"\" if you don't own KOTOR II.",
+  "kotor2_install": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Knights of the Old Republic II",
+
+  "_sfm_game": "Source Filmmaker's game folder: the one holding the bin, tf and usermod folders.",
+  "sfm_game": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\SourceFilmmaker\\game",
+
+  "_blender_exe": "The full path to blender.exe (Blender 4.2 or newer, with the KotorBlender add-on installed).",
+  "blender_exe": "C:\\Program Files\\Blender Foundation\\Blender 4.2\\blender.exe",
+
+  "_work_folder": "Where the kit keeps the files it copies out of your game and its build files. Needs roughly 40 GB free for both games by the end. Use a plain path (English letters only).",
+  "work_folder": "C:\\KOTOR SFM work",
+
+  "_mod_name": "The folder inside SourceFilmmaker\\game that the models and maps go into.",
+  "mod_name": "kotor_private",
+
+  "_optional": "The keys below are normally left out. mod_folder puts the mod folder somewhere else; edit_usermod_gameinfo false stops setup_sfm.py adding the mod to SFM's search paths (testing only); blender_addon is the add-on's Python name if Blender installed it under another repository.",
+  "_mod_folder": "",
+  "_edit_usermod_gameinfo": true,
+  "_blender_addon": "bl_ext.user_default.io_scene_kotor"
+}

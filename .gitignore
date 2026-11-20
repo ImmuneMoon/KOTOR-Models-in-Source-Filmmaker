@@ -1,0 +1,4 @@
+# Python caches and anything a run writes beside the scripts
+__pycache__/
+*.pyc
+logs/
