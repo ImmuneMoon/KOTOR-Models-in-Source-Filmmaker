@@ -92,6 +92,8 @@ Files are looked up by name and a type number. The ones you'll use: `.mdl` (2002
 
 **Missing texture name?** Some KOTOR II models leave the texture name blank and set it in the `appearance.2da` table instead. Look the model up there to find the texture.
 
+**Other art comes out the same way.** The game's interface art, such as the inventory icons for items, is in `TexturePacks\swpc_tex_gui.erf`, as `.tpc` files like the model textures. Extract and convert it the same way (**Step 5**) if you want it for anything of your own, under the same personal-use terms.
+
 ## 3. Import It Into Blender
 1. Install KotorBlender: download the `io_scene_kotor` zip for your Blender version, then in Blender go to **Edit** > **Preferences** > **Get Extensions** > **Install from Disk**.
 2. **File** > **Import** > **KotOR Model (.mdl)**, and pick the model in your work folder. Keep its supermodels in the same folder, so its animations come in too.
