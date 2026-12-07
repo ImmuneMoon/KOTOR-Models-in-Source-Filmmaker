@@ -43,8 +43,9 @@ New to 3D? [Learn 3D Modeling](https://github.com/ImmuneMoon/Learn-3D-Modeling) 
 11. [Build a Scene](#11-build-a-scene)
 12. [Make a Map for an Area](#12-make-a-map-for-an-area)
 13. [Optional: Script It in SFM](#13-optional-script-it-in-sfm)
-14. [Troubleshooting](#14-troubleshooting)
-15. [Sources](#15-sources)
+14. [Extract Item Icons](#14-extract-item-icons)
+15. [Troubleshooting](#15-troubleshooting)
+16. [Sources](#16-sources)
 
 ## What You Need
 * **KOTOR** or **KOTOR II**, installed.
@@ -303,7 +304,7 @@ One key light like this turns a dim, game-lit room into a bright, poster-like im
 ### 11.5 Your own looks and props
 * **Recolour a texture:** convert the TGA, then change only the pixels in one band of hue, such as the green of a Twi'lek's skin, to a new hue. Keep each pixel's own brightness, so the shading stays as the game painted it. Lower the saturation and lift the brightness for a lighter, softer colour. Save the result under a new name, and point a copy of the model's VMT at it.
 * **Props from other sites,** such as free models from Sketchfab, go through Blender like a game model. Check the licence and credit the author if you share a picture that uses one.
-  * Face the prop **+Y** in Blender, like the game's models (**Step 14** has why).
+  * Face the prop **+Y** in Blender, like the game's models (**Step 15** has why).
   * If the texture has an alpha channel that's really a mask, save it without alpha, or parts of the prop render as holes.
   * After a Boolean cut, clear any empty material slot it leaves, or the compiled model can come out nearly empty.
 
@@ -391,7 +392,100 @@ Handy patterns:
 * **Repeatable scenes:** keep a scene as a plain text list of actions, such as add, place, pose, face, attach, camera, and light, with their values, and have a Rig-menu script run it. Running it again only moves and re-poses what's already there, so you tune a layout by editing numbers. Place people by their distance in front of the camera and their offset left or right, and the list reads like a sketch of the shot.
 * **A new session has no shot camera** until the first model is added through the model browser. A script can make one: create a `DmeCamera` under the shot's scene, creating the scene too if it's missing, then pick that camera in the viewport's camera list.
 
-## 14. Troubleshooting
+## 14. Extract Item Icons
+
+The small pictures the game shows for items in the inventory are their own textures, separate from the 3D models. You might want them for a character sheet, a tabletop tool, or anything else of your own that shows the gear.
+
+**Where they are:** in both games, `TexturePacks\swpc_tex_gui.erf`, the interface textures, as `.tpc` files. They aren't in `swpc_tex_tpa.erf` with the model textures. Each icon is 64 × 64 pixels, with transparency that's either fully on or fully off.
+
+**An item's icon name** comes from its item template (a `.uti` file) and the `baseitems.2da` table:
+1. The template's **BaseItem** is a row number in `baseitems.2da`. That row's **itemclass** column gives the item's class, such as `w_blstrpstl` for a blaster pistol.
+2. The template's **ModelVariation** is a number. Write it with three digits, such as `001`.
+3. The icon's name is `i`, then the class, then `_`, then the three digits: `iw_blstrpstl_001`.
+
+The model follows the same pattern without the `i`, so an item's icon and its model (**Step 2**) always pair up.
+
+**A few items have no icon at all.** These are creature attacks, such as bites and claws, which never appear in an inventory, plus a few unused variations. `baseitems.2da` has a **defaulticon** column, but the icons it names aren't in the game's files either, so there's nothing to extract for those items. About 95% of item templates in each game have their own icon.
+
+**Check `Override\` first,** as for models (**Step 2**). A mod's copy of an icon is there. The script below uses an `Override\` copy saved as `.tpc`; a `.tga` copy there opens in any image editor.
+
+**Export icons as PNG files** with this script. It uses the converter kit's own readers, so save it in the kit's folder and run it from there:
+
+```python
+"""Export item icons from your own copy of KOTOR I or II as PNG files.
+Save it in the kit folder, and run it from there:
+  python export_icons.py "<game folder>" "<output folder>" iw_blstrpstl_001 ia_clothes_001
+"""
+import os
+import sys
+import tempfile
+
+import kreaders as kr
+import ktex
+
+TPC = 3007  # the resource type number for .tpc textures
+
+
+def icon_bytes(game_folder, gui_archive, name):
+    """An icon's .tpc bytes: the Override folder's copy if there is one,
+    else the archive's."""
+    override = os.path.join(game_folder, "Override", name + ".tpc")
+    if os.path.isfile(override):
+        with open(override, "rb") as f:
+            return f.read()
+    return gui_archive.read(name, TPC)
+
+
+def save_png(tpc_bytes, png_path):
+    """Converts .tpc bytes to a PNG. ktex.read_tpc reads a file, so this
+    writes a temporary one and deletes it."""
+    handle, temporary = tempfile.mkstemp(suffix=".tpc")
+    try:
+        with os.fdopen(handle, "wb") as f:
+            f.write(tpc_bytes)
+        image, _txi, _info = ktex.read_tpc(temporary)  # comes back the right way up
+        image.save(png_path)  # keeps the transparency
+    finally:
+        os.remove(temporary)
+
+
+def main(game_folder, output_folder, names):
+    gui = kr.ERF(os.path.join(game_folder, "TexturePacks", "swpc_tex_gui.erf"))
+    os.makedirs(output_folder, exist_ok=True)
+    missing = []
+    for name in (n.lower() for n in names):
+        data = icon_bytes(game_folder, gui, name)
+        if data is None:
+            missing.append(name)
+            continue
+        save_png(data, os.path.join(output_folder, name + ".png"))
+        print(f"saved {name}.png")
+    if missing:
+        print(f"not in this game: {', '.join(missing)}")
+    return 1 if missing else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    sys.exit(main(sys.argv[1], sys.argv[2], sys.argv[3:]))
+```
+
+```powershell
+cd "<kit folder>"
+python export_icons.py "<game folder>" "C:\KOTOR icons" iw_blstrpstl_001
+```
+
+- **Went well:** a `saved iw_blstrpstl_001.png` line for each icon, and the PNGs in your output folder. They come out the right way up, with their transparency (the kit's reader flips KOTOR's bottom-up rows, as in **Step 5**).
+- **`not in this game: ...`:** that name isn't in this game's files. Check the name against the pattern above, or try the other game: each game has its own icons.
+- **`ModuleNotFoundError: No module named 'kreaders'`:** the script isn't in the kit's folder. Move it there, and run it from there.
+- **The window** can be closed afterwards. If you open a new one, `cd` into the kit's folder again first.
+
+**For personal use with games you own.** Like the models, the icons belong to the games' owners. Don't share or post the exported files.
+
+---
+
+## 15. Troubleshooting
 
 | What you see | Why | What to do |
 |---|---|---|
@@ -429,7 +523,7 @@ Handy patterns:
 | The exported picture is **darker than the viewport** | Ambient occlusion is on for renders but not shown in the viewport. | Check **Render Settings** (**Step 11**). |
 | A prop from another site has **holes** | Its texture's alpha is a mask, not transparency. | Save the texture without alpha (**Step 11**). |
 
-## 15. Sources
+## 16. Sources
 * OpenKotOR, [KotorBlender](https://github.com/OpenKotOR/kotorblender) (KOTOR model import and export for Blender, and its source for the animation data rules)
 * OpenKotOR, [PyKotor and the Holocron Toolset](https://github.com/OpenKotOR/PyKotor) (KOTOR file formats and extraction)
 * Valve Developer Community: [QC](https://developer.valvesoftware.com/wiki/QC), [Studiomdl](https://developer.valvesoftware.com/wiki/Studiomdl), [SMD](https://developer.valvesoftware.com/wiki/SMD), [VTF](https://developer.valvesoftware.com/wiki/VTF), [VMT](https://developer.valvesoftware.com/wiki/VMT), [$bonemerge](https://developer.valvesoftware.com/wiki/$bonemerge), [$bodygroup](https://developer.valvesoftware.com/wiki/$bodygroup), [$staticprop](https://developer.valvesoftware.com/wiki/$staticprop) and [Gameinfo.txt](https://developer.valvesoftware.com/wiki/Gameinfo.txt)
