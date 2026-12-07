@@ -308,8 +308,6 @@ One key light like this turns a dim, game-lit room into a bright, poster-like im
   * After a Boolean cut, clear any empty material slot it leaves, or the compiled model can come out nearly empty.
 
 ### 11.6 Render and animate
-
-### 11.5 Render and animate
 * **Stills:** **File** > **Export** > **Poster** renders the shot camera at the size you choose, with anti-aliasing, which looks much cleaner than a viewport screenshot. Crop it to the shape you want afterward.
   * **Poster or Image?** **Poster** renders in tiles, so it can go far past your screen's size, such as 3840 × 2160. **Image** saves at the session's own render size.
   * **Quality settings** are under the viewport's right-click menu, **Render Settings**: anti-aliasing, depth of field, motion blur, and ambient occlusion. (**File** > **Export** > **Render Settings** only saves those settings to a file.)
