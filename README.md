@@ -407,6 +407,11 @@ The model follows the same pattern without the `i`, so an item's icon and its mo
 
 **A few items have no icon at all.** These are creature attacks, such as bites and claws, which never appear in an inventory, plus a few unused variations. `baseitems.2da` has a **defaulticon** column, but the icons it names aren't in the game's files either, so there's nothing to extract for those items. About 95% of item templates in each game have their own icon.
 
+**Don't mistake these for item icons:**
+- **Files starting `i_`,** such as `i_scope` and `i_vcell`, are the workbench's pictures of empty upgrade slots, not icons for items.
+- **KOTOR I's weapon upgrades,** such as lenses, cells, emitters and power packs, have no icon of their own.
+- **Lightsaber crystals do have icons,** in both games (`iw_sbrcrstl_...`), and so do **KOTOR II's armour upgrades** (`ii_upgrade_...`).
+
 **Check `Override\` first,** as for models (**Step 2**). A mod's copy of an icon is there. The script below uses an `Override\` copy saved as `.tpc`; a `.tga` copy there opens in any image editor.
 
 **Export icons as PNG files** with this script. It uses the converter kit's own readers, so save it in the kit's folder and run it from there:
