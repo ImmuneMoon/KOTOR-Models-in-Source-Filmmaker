@@ -49,7 +49,8 @@ New to 3D? [Learn 3D Modeling](https://github.com/ImmuneMoon/Learn-3D-Modeling) 
 ## What You Need
 * **KOTOR** or **KOTOR II**, installed.
 * **Source Filmmaker**, free on Steam. It comes with the compile tools this guide uses, so you don't need the Source SDK.
-* **Blender**, plus the free [KotorBlender](https://github.com/OpenKotOR/kotorblender) add-on from OpenKotOR, which imports KOTOR models with their animations. Use a Blender version on its tested list: version 4.0.9 lists Blender 5.2, 4.5, and 4.2.
+  * **Finding the install folders:** in the Steam app, click **Library**, right-click **Source Filmmaker** (or the game), and choose **Manage** > **Browse local files**. File Explorer opens its folder. For SFM, that's the `SourceFilmmaker` folder this guide refers to.
+* **Blender**, plus the free [KotorBlender](https://github.com/OpenKotOR/kotorblender) add-on from OpenKotOR, which imports KOTOR models with their animations. Use a Blender version on its tested list: version 4.0.9 lists Blender 5.2, 4.5, and 4.2. Blender's installers are at blender.org.
 * **A way to extract game files:** the [Holocron Toolset](https://github.com/OpenKotOR/PyKotor) from OpenKotOR, or your own script (**Step 2**).
 * Some comfort with Python helps, but isn't required for a single model.
 
@@ -57,7 +58,7 @@ New to 3D? [Learn 3D Modeling](https://github.com/ImmuneMoon/Learn-3D-Modeling) 
 The [`kit`](https://github.com/ImmuneMoon/KOTOR-Models-in-Source-Filmmaker/tree/main/kit) folder in this repo does every step in this guide with scripts. It builds every character, creature, droid, weapon, item, placeable and area from your own install, gives each area its own SFM map, and adds menu scripts to SFM for posing, expressions, and putting props in hands.
 
 * **It contains no game files.** It's only scripts and a guide. Everything is built on your PC, from the game you own.
-* **To get it:** on the repo's page, click **Code** > **Download ZIP**, unzip it, and open the `kit` folder. Its [README](https://github.com/ImmuneMoon/KOTOR-Models-in-Source-Filmmaker/blob/main/kit/README.md) walks through the install, a short test, and the full run.
+* **To get it:** on the repo's page (open your web browser and go to `github.com/ImmuneMoon/KOTOR-Models-in-Source-Filmmaker`), click **Code** > **Download ZIP**, unzip it, and open the `kit` folder. To unzip it: in File Explorer, open **Downloads**, right-click the ZIP, choose **Extract All**, then click **Extract**. Its [README](https://github.com/ImmuneMoon/KOTOR-Models-in-Source-Filmmaker/blob/main/kit/README.md) walks through the install, a short test, and the full run.
 * **How long it takes:** a small test of three models takes a few minutes. A full run of both games takes about a day of computer time and up to roughly 60 GB of disk.
 
 The steps below explain what the kit does. Read them to convert a single model by hand, or when something in a run goes wrong.
@@ -84,7 +85,7 @@ Files are looked up by name and a type number. The ones you'll use: `.mdl` (2002
 * **The head is a separate model,** with its own neck, head, and face bones. It sits on a node in the body called `headhook`.
 
 ## 2. Extract a Model
-1. Make a work folder **outside** the game folder, such as `D:\KOTOR-work\`.
+1. Make a work folder **outside** the game folder, such as `D:\KOTOR-work\`. In File Explorer, open the drive, right-click an empty spot, choose **New** > **Folder**, and type the name.
 2. Extract the model's `.mdl` and `.mdx`, every supermodel in its chain, and every texture the `.mdl` names. The `.mdl` lists its supermodel's name and its texture names, so open it in the toolset to see them.
    * **Holocron Toolset:** open your game folder, find the files in the archive browser, and extract them to the work folder.
    * **Your own script:** read `chitin.key` to find which `.bif` holds each file, then read it out of that `.bif`, and read textures out of the `.erf`. These formats are simple binary tables, and [PyKotor](https://github.com/OpenKotOR/PyKotor)'s source shows how each one is laid out. Write your script to take the game folder and work folder as arguments, so it never writes inside the game folder.
@@ -96,9 +97,12 @@ Files are looked up by name and a type number. The ones you'll use: `.mdl` (2002
 
 ## 3. Import It Into Blender
 1. Install KotorBlender: download the `io_scene_kotor` zip for your Blender version, then in Blender go to **Edit** > **Preferences** > **Get Extensions** > **Install from Disk**.
+   * The zips are on the [KotorBlender](https://github.com/OpenKotOR/kotorblender) page on GitHub, under **Releases** on the right side of the page (unsure that's where each version is posted).
+   * To open Blender, press the **Windows key**, type `Blender`, and press **Enter**.
+   * **Install from Disk** is in the drop-down menu at the top right of the **Get Extensions** page. Pick the zip in the file window that opens, and confirm (unsure of the button's label).
 2. **File** > **Import** > **KotOR Model (.mdl)**, and pick the model in your work folder. Keep its supermodels in the same folder, so its animations come in too.
 3. Look it over and clean up:
-   * **Delete meshes with no texture.** They're hitboxes and shadow planes, not part of what you see.
+   * **Delete meshes with no texture.** They're hitboxes and shadow planes, not part of what you see. To delete one, right-click its name in the **Outliner** (the list of objects at the top right) and choose **Delete**.
    * **Add the head after the animations,** if you're joining a head to a body, and seat it on the `headhook` node.
    * **Swords are stored standing upright,** and **lightsaber blades are scaled to 0** until they're switched on, so scale a blade up to see it.
 
@@ -172,7 +176,8 @@ Source uses `.vtf` texture files, each with a small `.vmt` text file that says h
 Keep your converted models in their own folder next to SFM's stock ones, so they never mix with SFM's files.
 
 1. Make a mod folder inside `SourceFilmmaker\game\`, for example `kotor_private`, with `models\` and `materials\` folders in it. A layout such as `models\kotor\k1\characters\` keeps the two games and each kind of model apart.
-2. Give the mod folder its own small `gameinfo.txt`. studiomdl reads it to know where to put compiled models, and the `tf` and `hl2` lines let it find SFM's shared files:
+   * To make a folder: in File Explorer, open the folder it goes in, right-click an empty spot, choose **New** > **Folder**, and type the name.
+2. Give the mod folder its own small `gameinfo.txt`. studiomdl reads it to know where to put compiled models, and the `tf` and `hl2` lines let it find SFM's shared files. To make it as `gameinfo.txt` in the mod folder, press the **Windows key**, type `notepad`, and press **Enter**, paste the text, then choose **File** > **Save as**. Go to the folder, set **Save as type** to **All files (\*.\*)** so the name doesn't end in `.txt`, type the name in **File name**, and click **Save**:
    ```
    "GameInfo"
    {
@@ -196,9 +201,12 @@ Keep your converted models in their own folder next to SFM's stock ones, so they
    Game kotor_private
    ```
    Restart SFM after the change.
+   * **To back it up:** in File Explorer, open `SourceFilmmaker\game\usermod`, click `gameinfo.txt`, press **Ctrl+C**, then **Ctrl+V**. Windows makes a copy named `gameinfo - Copy.txt`. To undo your change later, delete the edited file and rename the copy back to `gameinfo.txt`.
+   * **To edit it:** right-click `gameinfo.txt`, choose **Open with** > **Notepad**, add the line, and press **Ctrl+S** to save.
+   * **To restart SFM:** close it with the **X** at its top right, then start it again from Steam (**Step 8**).
 
 ## 7. Write the QC and Compile
-A `.qc` file tells studiomdl how to build the model. A basic one for a character:
+A `.qc` file tells studiomdl how to build the model. To make one (for example `model.qc`, next to your SMD files), press the **Windows key**, type `notepad`, and press **Enter**, paste the text, then choose **File** > **Save as**. Go to the folder, set **Save as type** to **All files (\*.\*)** so the name doesn't end in `.txt`, type the name in **File name**, and click **Save**. A basic one for a character:
 ```
 $modelname "kotor/k1/characters/example.mdl"
 $cdmaterials "models/kotor/k1/characters/example/"
@@ -226,6 +234,14 @@ set SFM=C:\...\SourceFilmmaker\game
 ```
 Replace `C:\...` with where SFM is installed, which is usually `steamapps\common` in your Steam library. The compiled model goes into the mod's `models\` folder. `hlmv.exe`, in the same `bin` folder, is a model viewer for a quick check.
 
+To open the Command Prompt there: in File Explorer, open the folder with your QC, click in the address bar at the top, type `cmd`, and press **Enter**.
+- `set SFM=...` keeps SFM's `game` folder path under the name `SFM`, for this window only. After that, `%SFM%` stands for that path.
+- `"%SFM%\bin\studiomdl.exe"` runs SFM's compiler. `-game "%SFM%\kotor_private"` points it at your mod folder and its `gameinfo.txt` (**Step 6**). `-nop4` stops it trying to use Perforce, a version-control system Valve uses. `model.qc` is your QC file's name.
+- **Went well:** no line with `ERROR` in it, and the compiled `.mdl` appears in the mod's `models\` folder, under the path in `$modelname` (unsure of studiomdl's exact last lines).
+- **Lines with `ERROR`:** read the first one. It usually names the QC line or SMD file at fault. The limits below cover the usual ones for big areas.
+- **`The system cannot find the path specified`:** the path in the `set SFM=` line is wrong. Fix it and run both lines again.
+- **The window:** keep it open to compile again after a change. If you close it, open a new one in the same folder and run the `set` line again first.
+
 **studiomdl's limits.** Big areas run into these:
 
 | Limit | What to do |
@@ -235,13 +251,15 @@ Replace `C:\...` with where SFM is installed, which is usually `steamapps\common
 | Very large models can **crash studiomdl** even when split | Spread the parts over two or more separate models that sit in the same place. |
 
 ## 8. Load and Check the Model in SFM
+To start SFM: in the Steam app, click **Library**, click **Source Filmmaker**, then click the big button to start it (**Play** or **Launch**; unsure which label it shows). If Steam asks which program to start, pick Source Filmmaker itself (unsure of the exact choices).
+
 1. **File** > **New session**.
 2. Right-click the viewport and choose **Load Map**. Pick a stage map for characters, or a big flat map such as one of the `sfm_flatvoid` maps for ships and small areas. SFM draws nothing outside the map's space, so a big area needs a map of its own (**Step 12**).
 3. In the **Animation Set Editor**, click **+** > **Create Animation Set for New Model**.
 4. In the model browser, filter by folder path, for example `kotor\k1\characters`. The filter matches text anywhere in the path, so a folder path skips models with the same name from other mods. The preview shows the model's textures and its animations.
 5. The model drops wherever the camera is pointing, often floating or half sunk into the floor. Move its **rootTransform** control to place it. SFM's scene is Z-up.
 
-**SFM keeps models it has loaded.** After you recompile a model, restart SFM to see the new version. For texture changes alone, type `mat_reloadallmaterials` in SFM's console instead.
+**SFM keeps models it has loaded.** After you recompile a model, restart SFM to see the new version. For texture changes alone, type `mat_reloadallmaterials` in SFM's console instead, and press **Enter**. The console is in the **Windows** menu at the top of SFM (unsure).
 
 ## 9. Pose and Animate
 * **Switch the timeline to the Motion Editor first.** The timeline opens in the Clip Editor, which ignores moves, turns, and slider changes. Use the mode buttons at the top left of the timeline.
@@ -260,6 +278,7 @@ Replace `C:\...` with where SFM is installed, which is usually `steamapps\common
      ```python
      sfm.ParentConstraint(mo=False)
      ```
+     Make any of those folders that don't exist yet (right-click in File Explorer, **New** > **Folder**). To save the file, press the **Windows key**, type `notepad`, and press **Enter**, paste the text, then choose **File** > **Save as**. Go to the folder, set **Save as type** to **All files (\*.\*)** so the name doesn't end in `.txt`, type the name in **File name**, and click **Save**.
 4. The weapon now follows the hand through every pose and animation.
 
 ## 11. Build a Scene
@@ -319,6 +338,7 @@ One key light like this turns a dim, game-lit room into a bright, poster-like im
     from PIL import Image
     Image.open("poster.tga").convert("RGB").save("poster.png")
     ```
+    To run them, set up Python and Pillow as in [Batch Image and 3D Tools, Section 3](https://github.com/ImmuneMoon/Batch-Image-and-3D-Tools-GIMP-Blender-Pillow#3-pillow-set-up). Save the two lines there as `to_png.py`, with the `.tga` file's full path in place of `poster.tga`, and run `python to_png.py` in that guide's PowerShell window. **Went well:** the prompt comes back and `poster.png` is in the folder you ran it from. **`No module named 'PIL'`:** Pillow isn't installed, or that guide's venv isn't on.
 * **Animation:** set pose A at one time and pose B at a later one, and SFM blends between them.
 * Press `Ctrl` + `S` to save the session.
 
@@ -328,7 +348,7 @@ One key light like this turns a dim, game-lit room into a bright, poster-like im
 SFM draws nothing outside a map's space, so a whole area placed on a stock map gets cut off wherever it pokes out. A big flat map works for small areas. For anything bigger, build the area a map of its own with the map tools SFM ships in `SourceFilmmaker\game\bin\`.
 
 ### 12.1 Lay out the map
-Write the map as a `.vmf` file with a script, or build it in Hammer, the map editor in the same `bin` folder. It needs four things:
+Write the map as a `.vmf` file with a script, or build it in Hammer, the map editor in the same `bin` folder (double-click `hammer.exe` in File Explorer to open it). It needs four things:
 
 | Part | What to put |
 |---|---|
@@ -340,7 +360,7 @@ Write the map as a `.vmf` file with a script, or build it in Hammer, the map edi
 Keep the box inside Source's world limit of about ±16,000 units, roughly 830 m across. Sky planes and star spheres can reach far past the rooms, so clamp the box to the limit rather than stretching it around them.
 
 ### 12.2 Compile it
-In a Command Prompt, in the folder with your `.vmf`:
+In a Command Prompt, in the folder with your `.vmf`. To open one there: in File Explorer, open that folder, click in the address bar at the top, type `cmd`, and press **Enter**.
 ```cmd
 set SFM=C:\...\SourceFilmmaker\game
 set MOD=%SFM%\kotor_private
@@ -351,8 +371,12 @@ set MOD=%SFM%\kotor_private
 * **vbsp** builds the map, **vvis** works out what can be seen from where, and **vrad** bakes the lighting.
 * `-StaticPropLighting` lights the area model at each vertex, and `-StaticPropPolys` lets it cast shadows.
 * A small sealed map compiles in seconds.
+* `set SFM=...` and `set MOD=...` keep SFM's `game` folder and your mod folder under short names, for this window only. `-game "%MOD%"` points each tool at your mod. `-fast` does a quicker, rougher pass. `area` is the map's name: the `.vmf` file's name without `.vmf`.
+* **Went well:** each tool finishes and returns to the prompt with no error, and `area.bsp` is in the folder (unsure of each tool's exact last lines).
+* **vbsp mentions a leak** (unsure of the exact wording): the walls don't seal the map. Check the box of six walls (**Step 12.1**), then run all three again.
+* **The window:** keep it open until vrad finishes. Closing it stops the compile. If you close it, run the two `set` lines again first.
 
-Copy the finished `area.bsp` into your mod's `maps\` folder. It appears in SFM's **Load Map** list when you filter by your mod.
+Copy the finished `area.bsp` into your mod's `maps\` folder (in File Explorer, click `area.bsp`, press **Ctrl+C**, open `maps\`, and press **Ctrl+V**; make the `maps` folder first if it's missing). It appears in SFM's **Load Map** list when you filter by your mod.
 
 **Rebuild the map after you recompile its area model.** The map stores details of the model as it was. With a newer model, SFM shows an engine error (`GetHardwareData failed`) and the map loads dark. Don't keep the map open in SFM while you rebuild either one.
 
@@ -376,7 +400,7 @@ KOTOR II stores its lightmaps as `.tpc` files in its own lightmaps archive. They
 ## 13. Optional: Script It in SFM
 SFM runs Python 2.7 scripts that can add, place, pose, and light everything exactly.
 
-**Run scene scripts from the Rig menu.** A `.py` file in your mod's `scripts\sfm\animset\` folder appears when you right-click an animation set, under **Rig**. Only scripts started from there get the current shot. From the main **Scripts** menu (files in `scripts\sfm\mainmenu\<folder>\`) or the **Script Editor**, `sfm.GetCurrentShot()` returns nothing, and `sfm.CreateModel` fails.
+**Run scene scripts from the Rig menu.** A `.py` file in your mod's `scripts\sfm\animset\` folder appears when you right-click an animation set, under **Rig**. Save scripts with Notepad as in **Step 10**, with **Save as type** set to **All files (\*.\*)**. Only scripts started from there get the current shot. From the main **Scripts** menu (files in `scripts\sfm\mainmenu\<folder>\`) or the **Script Editor**, `sfm.GetCurrentShot()` returns nothing, and `sfm.CreateModel` fails.
 
 Useful calls, from a Rig-menu script:
 * `sfmUtils.CreateModelAnimationSet(name, modelPath)` adds a model.
